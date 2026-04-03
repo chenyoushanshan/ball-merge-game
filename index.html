@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>可爱球球合成</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #FFD700;
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 100vh;
+            max-height: 900px;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .game-console {
+            position: relative;
+            width: 300px;
+            height: 500px;
+            background: #4A90E2;
+            border-radius: 15px 15px 30px 30px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5), -5px 5px 0 rgba(0,0,0,0.2);
+            padding: 20px;
+        }
+        
+        .screen {
+            width: 260px;
+            height: 320px;
+            background: #E6F7FF;
+            border-radius: 10px;
+            margin: 0 auto 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 10px;
+            background: #B8D4F0;
+            border-radius: 10px;
+            margin: 10px 10px 0 10px;
+            width: calc(100% - 20px);
+        }
+        
+        .d-pad {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+        
+        .d-pad div {
+            position: absolute;
+            background: #fff;
+            border-radius: 5px;
+        }
+        
+        .d-pad .up {
+            top: 0;
+            left: 30px;
+            width: 20px;
+            height: 30px;
+            border-bottom: 2px solid #ccc;
+        }
+        
+        .d-pad .down {
+            bottom: 0;
+            left: 30px;
+            width: 20px;
+            height: 30px;
+            border-top: 2px solid #ccc;
+        }
+        
+        .d-pad .left {
+            left: 0;
+            top: 30px;
+            width: 30px;
+            height: 20px;
+            border-right: 2px solid #ccc;
+        }
+        
+        .d-pad .right {
+            right: 0;
+            top: 30px;
+            width: 30px;
+            height: 20px;
+            border-left: 2px solid #ccc;
+        }
+        
+        .d-pad .center {
+            top: 30px;
+            left: 30px;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+        }
+        
+        .middle-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: center;
+        }
+        
+        .middle-buttons div {
+            width: 30px;
+            height: 4px;
+            background: #fff;
+            border-radius: 2px;
+        }
+        
+        .right-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .button {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .button.blue {
+            background: #3498DB;
+        }
+        
+        .button.red {
+            background: #E74C3C;
+        }
+        
+        .button.white {
+            background: #ECF0F1;
+        }
+        
+        .button.green {
+            background: #27AE60;
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            color: #ff6b9d;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            display: none;
+            z-index: 20;
+            border: 3px solid #ffb6c1;
+            box-shadow: 0 10px 30px rgba(255, 182, 193, 0.5);
+            min-width: 250px;
+        }
+        
+        .game-over h2 {
+            color: #ff6b9d;
+            margin-bottom: 15px;
+            font-size: 24px;
+            text-shadow: 1px 1px 2px rgba(255, 182, 193, 0.5);
+        }
+        
+        .game-over p {
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #ff8fab;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(135deg, #ffb6c1, #ff6b9d);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+        }
+        
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.5);
+        }
+        
+        .restart-btn:active {
+            transform: scale(0.95);
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-console">
+            <div class="screen">
+                <canvas id="gameCanvas"></canvas>
+                <div class="game-over" id="gameOver">
+                    <h2>游戏结束!</h2>
+                    <p>重新开始游戏?</p>
+                    <button class="restart-btn" onclick="restartGame()">重新开始</button>
+                </div>
+            </div>
+            <div class="controls">
+                <div class="d-pad">
+                    <div class="up"></div>
+                    <div class="down"></div>
+                    <div class="left"></div>
+                    <div class="right"></div>
+                    <div class="center"></div>
+                </div>
+                <div class="middle-buttons">
+                    <div></div>
+                    <div></div>
+                </div>
+                <div class="right-buttons">
+                    <div class="button-group">
+                        <div class="button blue"></div>
+                    </div>
+                    <div class="button-group">
+                        <div class="button red"></div>
+                        <div class="button green"></div>
+                    </div>
+                    <div class="button-group">
+                        <div class="button white"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const gameOverElement = document.getElementById('gameOver');
+
+        function resizeCanvas() {
+            const screen = document.querySelector('.screen');
+            canvas.width = screen.clientWidth;
+            canvas.height = screen.clientHeight;
+        }
+        
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const BALL_TYPES = {
+            SMALL: { 
+                radius: 15, 
+                color: '#87CEEB', 
+                secondaryColor: '#ADD8E6',
+                faceColor: '#FFB6C1',
+                points: 10, 
+                label: '😊',
+                emoji: '🔵',
+                shape: 'circle',
+                image: '照片/75d2022ec23ef7e903c7258306941256.jpg'
+            },
+            MEDIUM: { 
+                radius: 22, 
+                color: '#FFD700', 
+                secondaryColor: '#FFA500',
+                faceColor: '#FF6B9D',
+                points: 25, 
+                label: '😄',
+                emoji: '🟡',
+                shape: 'circle',
+                image: '照片/93f6bb2352d0da52fb56f25058123d8a.jpg'
+            },
+            LARGE: { 
+                radius: 29, 
+                color: '#FF6B9D', 
+                secondaryColor: '#FF1493',
+                faceColor: '#FFB6C1',
+                points: 50, 
+                label: '😍',
+                emoji: '🔴',
+                shape: 'circle',
+                image: '照片/d6f02d87ca095ac5aa5a93558a865fbb.jpg'
+            }
+        };
+
+        const SQUARE_TYPES = {
+            SMALL: { 
+                radius: 15, 
+                color: '#3498DB', 
+                secondaryColor: '#5DADE2',
+                faceColor: '#000000',
+                points: 10, 
+                label: '机器学习',
+                emoji: '🔵',
+                shape: 'square'
+            },
+            MEDIUM: { 
+                radius: 22, 
+                color: '#3498DB', 
+                secondaryColor: '#5DADE2',
+                faceColor: '#000000',
+                points: 25, 
+                label: '深度学习',
+                emoji: '🔵',
+                shape: 'square'
+            },
+            LARGE: { 
+                radius: 29, 
+                color: '#3498DB', 
+                secondaryColor: '#5DADE2',
+                faceColor: '#000000',
+                points: 50, 
+                label: '图像处理',
+                emoji: '🔵',
+                shape: 'square'
+            }
+        };
+
+        const faceImages = {};
+
+        function preloadImages() {
+            for (const type in BALL_TYPES) {
+                if (BALL_TYPES[type].image) {
+                    faceImages[type] = new Image();
+                    faceImages[type].src = BALL_TYPES[type].image;
+                }
+            }
+        }
+
+        preloadImages();
+
+        let balls = [];
+        let gameOver = false;
+        let nextBallType = getRandomBallType();
+        let nextShapeType = getRandomShapeType();
+        let isDragging = false;
+        let dragBall = null;
+        let dragX = 200;
+        let canSpawn = true;
+        const spawnDelay = 1000;
+
+        class Ball {
+            constructor(x, y, type, shapeType = 'ball') {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                this.shapeType = shapeType;
+                const typeConfig = shapeType === 'square' ? SQUARE_TYPES[type] : BALL_TYPES[type];
+                this.radius = typeConfig.radius;
+                this.color = typeConfig.color;
+                this.secondaryColor = typeConfig.secondaryColor;
+                this.faceColor = typeConfig.faceColor;
+                if (shapeType === 'ball') {
+                    this.image = faceImages[type];
+                } else {
+                    this.image = null;
+                }
+                this.vx = 0;
+                this.vy = 0;
+                this.gravity = 0.3;
+                this.friction = 0.98;
+                this.bounce = 0.1;
+                this.markedForDeletion = false;
+                this.rotation = 0;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.05;
+                this.collisionCount = 0;
+            }
+
+            update() {
+                this.vy += this.gravity;
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+
+                this.x += this.vx;
+                this.y += this.vy;
+                this.rotation += this.rotationSpeed;
+
+                // 罐子边界
+                const safetyMargin = 1;
+                const jarWidth = canvas.width * 0.8;
+                const jarHeight = canvas.height * 0.95;
+                const jarX = (canvas.width - jarWidth) / 2;
+                const jarY = canvas.height - jarHeight;
+                
+                // 边界碰撞处理，添加安全距离防止卡住
+                if (this.x - this.radius < jarX + safetyMargin) {
+                    this.x = jarX + this.radius + safetyMargin;
+                    this.vx *= -this.bounce;
+                    this.rotationSpeed += this.vx * 0.01;
+                }
+                if (this.x + this.radius > jarX + jarWidth - safetyMargin) {
+                    this.x = jarX + jarWidth - this.radius - safetyMargin;
+                    this.vx *= -this.bounce;
+                    this.rotationSpeed -= this.vx * 0.01;
+                }
+                if (this.y + this.radius > jarY + jarHeight - safetyMargin) {
+                    this.y = jarY + jarHeight - this.radius - safetyMargin;
+                    if (Math.abs(this.vy) > 1) {
+                        this.vy *= -this.bounce;
+                        this.rotationSpeed += (Math.random() - 0.5) * 0.1;
+                    } else {
+                        this.vy = 0;
+                    }
+                    this.vx *= 0.85;
+                    this.rotationSpeed *= 0.9;
+                }
+
+                if (this.y - this.radius < jarY + safetyMargin) {
+                    this.y = jarY + this.radius + safetyMargin;
+                    this.vy *= -this.bounce;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                
+                const isNearBottom = this.y + this.radius > canvas.height - 20;
+                if (isNearBottom) {
+                    ctx.rotate(this.rotation);
+                }
+
+                const gradient = ctx.createRadialGradient(
+                    -this.radius * 0.3,
+                    -this.radius * 0.3,
+                    0,
+                    0,
+                    0,
+                    this.radius
+                );
+                gradient.addColorStop(0, this.secondaryColor);
+                gradient.addColorStop(0.7, this.color);
+                gradient.addColorStop(1, this.darkenColor(this.color, 0.3));
+
+                if (this.shapeType === 'square') {
+                    this.drawSquare(gradient);
+                } else {
+                    this.drawCircle(gradient);
+                }
+
+                ctx.restore();
+            }
+
+            drawCircle(gradient) {
+                ctx.beginPath();
+                ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                
+                if (this.image && this.image.complete) {
+                    ctx.save();
+                    ctx.clip();
+                    
+                    const imgWidth = this.image.width;
+                    const imgHeight = this.image.height;
+                    const imgAspect = imgWidth / imgHeight;
+                    const circleDiameter = this.radius * 2;
+                    
+                    let drawWidth, drawHeight, drawX, drawY;
+                    if (imgAspect > 1) {
+                        drawHeight = circleDiameter;
+                        drawWidth = circleDiameter * imgAspect;
+                        drawX = -drawWidth / 2;
+                        drawY = -circleDiameter / 2;
+                    } else {
+                        drawWidth = circleDiameter;
+                        drawHeight = circleDiameter / imgAspect;
+                        drawX = -circleDiameter / 2;
+                        drawY = -drawHeight / 2;
+                    }
+                    
+                    ctx.drawImage(this.image, drawX, drawY, drawWidth, drawHeight);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                    
+                    ctx.fillStyle = this.faceColor;
+                    ctx.font = `bold ${this.radius * 0.8}px Arial`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(BALL_TYPES[this.type].label, 0, 0);
+                }
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+
+            drawSquare(gradient) {
+                ctx.beginPath();
+                ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = this.faceColor;
+                const fontSize = this.type === 'SMALL' ? this.radius * 0.32 : (this.type === 'MEDIUM' ? this.radius * 0.26 : this.radius * 0.23);
+                ctx.font = `500 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const label = SQUARE_TYPES[this.type].label;
+                
+                if (this.type === 'SMALL') {
+                    ctx.fillText(label, 0, 0);
+                } else {
+                    const chars = label.split('');
+                    const lineHeight = fontSize * 1.3;
+                    const startY = -lineHeight * (chars.length - 1) / 2;
+                    chars.forEach((char, i) => {
+                        ctx.fillText(char, 0, startY + i * lineHeight);
+                    });
+                }
+            }
+
+            darkenColor(color, amount) {
+                const hex = color.replace('#', '');
+                const r = Math.max(0, parseInt(hex.substr(0, 2), 16) - amount * 255);
+                const g = Math.max(0, parseInt(hex.substr(2, 2), 16) - amount * 255);
+                const b = Math.max(0, parseInt(hex.substr(4, 2), 16) - amount * 255);
+                return `rgb(${r}, ${g}, ${b})`;
+            }
+        }
+
+        function getRandomBallType() {
+            const types = ['SMALL', 'SMALL', 'SMALL', 'MEDIUM', 'MEDIUM', 'LARGE'];
+            return types[Math.floor(Math.random() * types.length)];
+        }
+
+        function getRandomShapeType() {
+            return Math.random() < 0.65 ? 'square' : 'ball';
+        }
+
+        function spawnBall(x, y) {
+            balls.push(new Ball(x, y, nextBallType, nextShapeType));
+            nextBallType = getRandomBallType();
+            nextShapeType = getRandomShapeType();
+        }
+
+        function createDragBall() {
+            const ballType = BALL_TYPES[nextBallType];
+            return {
+                type: nextBallType,
+                radius: ballType.radius,
+                color: ballType.color,
+                secondaryColor: ballType.secondaryColor,
+                faceColor: ballType.faceColor,
+                label: ballType.label
+            };
+        }
+
+        function drawDragBall() {
+            if (!canSpawn) return;
+            
+            const typeConfig = nextShapeType === 'square' ? SQUARE_TYPES[nextBallType] : BALL_TYPES[nextBallType];
+            const radius = typeConfig.radius;
+
+            ctx.save();
+
+            ctx.shadowColor = typeConfig.color;
+            ctx.shadowBlur = 15;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 3;
+
+            const gradient = ctx.createRadialGradient(
+                dragX - radius * 0.3,
+                50 - radius * 0.3,
+                0,
+                dragX,
+                50,
+                radius
+            );
+            gradient.addColorStop(0, '#ffffff');
+            gradient.addColorStop(0.3, typeConfig.secondaryColor);
+            gradient.addColorStop(1, typeConfig.color);
+
+            ctx.translate(dragX, 50);
+
+            if (nextShapeType === 'square') {
+                ctx.beginPath();
+                ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = typeConfig.faceColor;
+                const fontSize = nextBallType === 'SMALL' ? radius * 0.32 : (nextBallType === 'MEDIUM' ? radius * 0.26 : radius * 0.23);
+                ctx.font = `500 ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const label = typeConfig.label;
+                if (nextBallType === 'SMALL') {
+                    ctx.fillText(label, 0, 0);
+                } else {
+                    const chars = label.split('');
+                    const lineHeight = fontSize * 1.3;
+                    const startY = -lineHeight * (chars.length - 1) / 2;
+                    chars.forEach((char, i) => {
+                        ctx.fillText(char, 0, startY + i * lineHeight);
+                    });
+                }
+            } else {
+                ctx.beginPath();
+                ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                
+                const faceImage = faceImages[nextBallType];
+                if (faceImage && faceImage.complete) {
+                    ctx.save();
+                    ctx.clip();
+                    
+                    const imgWidth = faceImage.width;
+                    const imgHeight = faceImage.height;
+                    const imgAspect = imgWidth / imgHeight;
+                    const circleDiameter = radius * 2;
+                    
+                    let drawWidth, drawHeight, drawX, drawY;
+                    if (imgAspect > 1) {
+                        drawHeight = circleDiameter;
+                        drawWidth = circleDiameter * imgAspect;
+                        drawX = -drawWidth / 2;
+                        drawY = -circleDiameter / 2;
+                    } else {
+                        drawWidth = circleDiameter;
+                        drawHeight = circleDiameter / imgAspect;
+                        drawX = -circleDiameter / 2;
+                        drawY = -drawHeight / 2;
+                    }
+                    
+                    ctx.drawImage(faceImage, drawX, drawY, drawWidth, drawHeight);
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                    
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = typeConfig.faceColor;
+                    ctx.font = `bold ${radius * 0.8}px Arial`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(typeConfig.label, 0, 0);
+                }
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function checkCollisions() {
+            const ballsToRemove = new Set();
+            
+            // 增加迭代次数到50次，更严格地处理重叠
+            for (let iter = 0; iter < 50; iter++) {
+                for (let i = 0; i < balls.length; i++) {
+                    if (ballsToRemove.has(i)) continue;
+
+                    for (let j = i + 1; j < balls.length; j++) {
+                        if (ballsToRemove.has(j)) continue;
+
+                        const ball1 = balls[i];
+                        const ball2 = balls[j];
+
+                        const dx = ball2.x - ball1.x;
+                        const dy = ball2.y - ball1.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        const minDistance = ball1.radius + ball2.radius;
+
+                        if (distance < minDistance) {
+                            if (ball1.type === ball2.type && ball1.shapeType === ball2.shapeType) {
+                                handleMerge(ball1, ball2, i, j);
+                                ballsToRemove.add(i);
+                                ballsToRemove.add(j);
+                                break;
+                            } else {
+                                handleCollision(ball1, ball2, dx, dy, distance);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function handleMerge(ball1, ball2, index1, index2) {
+            const newX = (ball1.x + ball2.x) / 2;
+            const newY = (ball1.y + ball2.y) / 2;
+            const shapeType = ball1.shapeType;
+
+            if (ball1.type === 'SMALL') {
+                balls.push(new Ball(newX, newY, 'MEDIUM', shapeType));
+                createMergeEffect(newX, newY, shapeType === 'square' ? '#F7DC6F' : '#FFD700');
+            } else if (ball1.type === 'MEDIUM') {
+                balls.push(new Ball(newX, newY, 'LARGE', shapeType));
+                createMergeEffect(newX, newY, shapeType === 'square' ? '#BB8FCE' : '#FF6B9D');
+            } else if (ball1.type === 'LARGE') {
+                createMergeEffect(newX, newY, shapeType === 'square' ? '#9B59B6' : '#FF1493');
+            }
+
+            ball1.markedForDeletion = true;
+            ball2.markedForDeletion = true;
+        }
+
+        let mergeEffects = [];
+
+        function createMergeEffect(x, y, color) {
+            mergeEffects.push({
+                x: x,
+                y: y,
+                radius: 20,
+                maxRadius: 60,
+                color: color,
+                alpha: 1
+            });
+        }
+
+        function updateMergeEffects() {
+            mergeEffects = mergeEffects.filter(effect => {
+                effect.radius += 2;
+                effect.alpha -= 0.05;
+                
+                if (effect.alpha <= 0) return false;
+                
+                ctx.beginPath();
+                ctx.arc(effect.x, effect.y, effect.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(${hexToRgb(effect.color)}, ${effect.alpha})`;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+                
+                return true;
+            });
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? 
+                `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : 
+                '255, 255, 255';
+        }
+
+        function handleCollision(ball1, ball2, dx, dy, distance) {
+            // 精确分离，确保小球相切但不重叠
+            const overlap = (ball1.radius + ball2.radius - distance);
+            if (overlap <= 0) return; // 已经相切或分离，不需要处理
+            
+            const nx = dx / distance;
+            const ny = dy / distance;
+
+            const totalMass = ball1.radius + ball2.radius;
+            const m1Ratio = ball2.radius / totalMass;
+            const m2Ratio = ball1.radius / totalMass;
+
+            // 精确分离到相切状态
+            ball1.x -= overlap * nx * m1Ratio;
+            ball1.y -= overlap * ny * m1Ratio;
+            ball2.x += overlap * nx * m2Ratio;
+            ball2.y += overlap * ny * m2Ratio;
+
+            // 根据碰撞次数应用不同的衰减系数
+            ball1.collisionCount++;
+            ball2.collisionCount++;
+
+            let ball1Damping = 0.03;
+            let ball2Damping = 0.03;
+
+            if (ball1.collisionCount === 2) {
+                ball1Damping = 0.02;
+            } else if (ball1.collisionCount >= 3) {
+                ball1Damping = 0;
+            }
+
+            if (ball2.collisionCount === 2) {
+                ball2Damping = 0.02;
+            } else if (ball2.collisionCount >= 3) {
+                ball2Damping = 0;
+            }
+
+            // 应用衰减系数
+            ball1.vx *= ball1Damping;
+            ball1.vy *= ball1Damping;
+            ball2.vx *= ball2Damping;
+            ball2.vy *= ball2Damping;
+
+            // 完全消耗旋转能量
+            ball1.rotationSpeed = 0;
+            ball2.rotationSpeed = 0;
+        }
+
+        function checkGameOver() {
+            for (const ball of balls) {
+                if (ball.y - ball.radius < 0 && Math.abs(ball.vy) > 2) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function endGame() {
+            gameOver = true;
+            gameOverElement.style.display = 'block';
+        }
+
+        function restartGame() {
+            balls = [];
+            gameOver = false;
+            mergeEffects = [];
+            canSpawn = true;
+            gameOverElement.style.display = 'none';
+            nextBallType = getRandomBallType();
+            nextShapeType = getRandomShapeType();
+        }
+
+        function gameLoop() {
+            if (gameOver) {
+                requestAnimationFrame(gameLoop);
+                return;
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 绘制纯淡蓝色背景
+            ctx.save();
+            ctx.fillStyle = '#E6F7FF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.restore();
+
+            // 绘制背景文字
+            ctx.save();
+            ctx.fillStyle = 'rgba(100, 100, 100, 0.25)';
+            ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // 在画布中央绘制文字
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            ctx.fillText('天津师范大学数科院', centerX, centerY);
+            ctx.restore();
+
+            // 绘制透明罐子
+            ctx.save();
+            const jarWidth = canvas.width * 0.8;
+            const jarHeight = canvas.height * 0.95;
+            const jarX = (canvas.width - jarWidth) / 2;
+            const jarY = canvas.height - jarHeight;
+            
+            // 罐子主体
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.fillRect(jarX, jarY, jarWidth, jarHeight);
+            
+            // 罐子边缘
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(jarX, jarY, jarWidth, jarHeight);
+            
+            // 罐子顶部
+            ctx.beginPath();
+            ctx.arc(centerX, jarY, jarWidth / 2, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // 罐子底部
+            ctx.beginPath();
+            ctx.arc(centerX, jarY + jarHeight, jarWidth / 2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // 按y坐标排序，确保下方的球先绘制，上方的球后绘制
+            balls.sort((a, b) => a.y - b.y);
+            
+            for (const ball of balls) {
+                ball.update();
+                ball.draw();
+            }
+
+            balls = balls.filter(ball => !ball.markedForDeletion);
+
+            checkCollisions();
+            updateMergeEffects();
+            
+            drawDragBall();
+
+            if (checkGameOver()) {
+                endGame();
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            if (e.touches) {
+                return {
+                    x: e.touches[0].clientX - rect.left,
+                    y: e.touches[0].clientY - rect.top
+                };
+            }
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function startDrag(e) {
+            if (gameOver || !canSpawn) return;
+            e.preventDefault();
+
+            const pos = getMousePos(e);
+            const typeConfig = nextShapeType === 'square' ? SQUARE_TYPES[nextBallType] : BALL_TYPES[nextBallType];
+            
+            // 罐子边界
+            const jarWidth = canvas.width * 0.8;
+            const jarX = (canvas.width - jarWidth) / 2;
+
+            isDragging = true;
+            dragX = Math.max(jarX + typeConfig.radius,
+                    Math.min(jarX + jarWidth - typeConfig.radius, pos.x));
+        }
+
+        function doDrag(e) {
+            if (!isDragging || gameOver || !canSpawn) return;
+            e.preventDefault();
+
+            const pos = getMousePos(e);
+            const typeConfig = nextShapeType === 'square' ? SQUARE_TYPES[nextBallType] : BALL_TYPES[nextBallType];
+            
+            // 罐子边界
+            const jarWidth = canvas.width * 0.8;
+            const jarX = (canvas.width - jarWidth) / 2;
+            
+            dragX = Math.max(jarX + typeConfig.radius,
+                    Math.min(jarX + jarWidth - typeConfig.radius, pos.x));
+        }
+
+        function endDrag(e) {
+            if (!isDragging || gameOver || !canSpawn) return;
+            e.preventDefault();
+            
+            isDragging = false;
+            canSpawn = false;
+            spawnBall(dragX, 50);
+            
+            setTimeout(() => {
+                canSpawn = true;
+            }, spawnDelay);
+        }
+
+        canvas.addEventListener('mousedown', startDrag);
+        canvas.addEventListener('mousemove', doDrag);
+        canvas.addEventListener('mouseup', endDrag);
+        canvas.addEventListener('mouseleave', endDrag);
+
+        canvas.addEventListener('touchstart', startDrag, { passive: false });
+        canvas.addEventListener('touchmove', doDrag, { passive: false });
+        canvas.addEventListener('touchend', endDrag, { passive: false });
+        canvas.addEventListener('touchcancel', endDrag, { passive: false });
+
+        gameLoop();
+    </script>
+</body>
+</html>
